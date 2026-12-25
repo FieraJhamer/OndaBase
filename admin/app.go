@@ -67,6 +67,7 @@ func main() {
 	a.build()
 	a.navigate("productos")
 	a.mw.Show()
+	a.mw.SetSuspended(false)
 	a.mw.Run()
 }
 
@@ -80,6 +81,9 @@ func (a *App) build() {
 		panic(err)
 	}
 	a.mw = mw
+	// Keep Walk from laying out while proposedSize is still zero; that shrinks
+	// the window to its content minimum and leaves the client area stale.
+	mw.SetSuspended(true)
 	mw.SetTitle("ONDA BASE · Admin")
 	mw.SetBackground(a.th.bg(colBg))
 	mw.SetFont(a.th.body)
