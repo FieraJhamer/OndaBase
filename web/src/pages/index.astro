@@ -144,16 +144,6 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
         </div>
       </section>
 
-      <section class="section container" id="contacto">
-        <div class="contact">
-          <h2 class="section__title">Contacto</h2>
-          <p class="contact__text">¿Tenés una consulta? Escribinos por WhatsApp o Instagram.</p>
-          <div class="contact__links">
-            <a href="https://wa.me/5491100000000" target="_blank" rel="noopener noreferrer" class="contact__btn">WhatsApp</a>
-            <a href="https://instagram.com/ondabase_" target="_blank" rel="noopener noreferrer" class="contact__btn">Instagram</a>
-          </div>
-        </div>
-      </section>
     </main>
 
     <Footer />
@@ -416,18 +406,10 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
     text-align: left;
   }
 
-  .contact {
-    max-width: 640px;
-    margin-inline: auto;
-    text-align: center;
-  }
-
-  .about__text,
-  .contact__text {
+  .about__text {
     font-size: 1.0625rem;
     color: var(--color-text-muted);
     line-height: 1.8;
-    margin-bottom: var(--space-xl);
   }
 
   @media (max-width: 800px) {
@@ -450,30 +432,8 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
   }
 
   @media (max-width: 640px) {
-    .about__body,
-    .contact {
+    .about__body {
       padding-inline: var(--space-md);
     }
-  }
-
-  .contact__links {
-    display: flex;
-    gap: var(--space-md);
-    justify-content: center;
-  }
-
-  .contact__btn {
-    padding: var(--space-sm) var(--space-xl);
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-bg);
-    background-color: var(--color-primary);
-    transition: background-color var(--transition-fast);
-  }
-
-  .contact__btn:hover {
-    background-color: #a6a6a6;
   }
 </style>
