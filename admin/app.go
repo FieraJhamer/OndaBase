@@ -89,7 +89,7 @@ func (a *App) build() {
 	mw.SetFont(a.th.body)
 	_ = mw.SetMinMaxSize(walk.Size{Width: 1020, Height: 720}, walk.Size{})
 	_ = mw.SetSize(walk.Size{Width: 1180, Height: 800})
-	if iconPath := filepath.Join(a.root, "public", "ondabase.ico"); fileExists(iconPath) {
+	if iconPath := filepath.Join(a.root, "web", "public", "ondabase.ico"); fileExists(iconPath) {
 		if ic, err := walk.NewIconFromFile(iconPath); err == nil {
 			a.icon = ic
 			_ = mw.SetIcon(ic)
@@ -220,7 +220,7 @@ func (a *App) pageFooter(parent walk.Container) {
 		ok := !a.noticeErr
 		a.noticeLabel(parent, a.notice, ok)
 	}
-	a.textBox(parent, "Los cambios se guardan en src/data/*.json y las imágenes en public/uploads/. Después hacé commit y push para publicarlos.", a.th.tiny, colMuted, 18, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
+	a.textBox(parent, "Los cambios se guardan en web/src/data/*.json y las imágenes en web/public/uploads/. Después hacé commit y push para publicarlos.", a.th.tiny, colMuted, 18, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
 }
 
 func (a *App) absImage(webPath string) string {

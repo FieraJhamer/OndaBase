@@ -14,38 +14,66 @@ Documentación y especificaciones técnicas para la landing/mostrador de ropa ur
 
 ---
 
-## ⚙️ 2. Stack Tecnológico Recomendado
+## ⚙️ 2. Stack Tecnológico
 
-1. **Framework Principal:** [Astro.build](https://astro.build/) + **Vite** (Garantiza carga ultrarrápida, generación de HTML estático y soporte nativo para JSON/Markdown).
-2. **Estilos:** CSS3 nativo (Variables CSS) o Tailwind CSS respetando la paleta de colores urbana/oscura actual (`#0a0d0d`, `#c89431`, `#183b31`).
-3. **Persistencia de Datos (Productos):** Archivo local `src/data/productos.json`.
-4. **Administración Visual (CMS Local):** 
-   - **Decap CMS (anteriormente Netlify CMS)** o **TinaCMS** en modo local, corriendo desde `/admin`. Permite crear/modificar productos, cambiar precios, subir imágenes y actualizar categorías desde un panel de control gráfico sin tocar código.
-5. **Hosting & Deployment:** [Vercel](https://vercel.com/) o [Cloudflare Pages](https://pages.cloudflare.com/) (ambos integran despliegue continuo al hacer `git push`).
+1. **Sitio Web:** [Astro.build](https://astro.build/) + **Vite** en `web/` (HTML estático y soporte nativo para JSON/Markdown).
+2. **Estilos:** CSS3 nativo (Variables CSS) respetando la paleta de colores urbana/oscura actual (`#0a0d0d`, `#c9c9c9`, `#2f2f2f`).
+3. **Persistencia de Datos:** Archivos locales en `web/src/data/`: `productos.json`, `drops.json` y `config.json`.
+4. **Administración Visual (App de Escritorio):** App nativa en Go con `lxn/walk` en `admin/`. Permite crear/modificar productos, drops, precios, imágenes y configuración sin tocar código. No hace commit ni push.
+5. **Hosting & Deployment:** [Vercel](https://vercel.com/) o [Cloudflare Pages](https://pages.cloudflare.com/) con **Root Directory = `web`** (despliegue continuo al hacer `git push`).
 
 ---
 
 ## 📦 3. Estructura del Proyecto
 
 ```text
-onda-base/
-├── public/
-│   ├── assets/           # Logos, hero background, íconos
-│   ├── uploads/          # Imágenes cargadas desde el panel local
-│   └── admin/            # Panel visual de administración (Decap CMS)
-├── src/
-│   ├── components/       # Componentes Astro reutilizables
-│   │   ├── Header.astro
-│   │   ├── Hero.astro
-│   │   ├── ProductCard.astro
-│   │   ├── CartDrawer.astro
-│   │   └── Footer.astro
-│   ├── data/
-│   │   └── productos.json # Fuente de verdad para los productos
-│   ├── pages/
-│   │   └── index.astro    # Página principal
-│   └── styles/
-│       └── global.css     # Paleta de colores, fuentes y estilos
-├── astro.config.mjs
-├── package.json
+OndaBase/
+├── web/                          # Sitio público Astro (autocontenido)
+│   ├── public/
+│   │   ├── uploads/              # Imágenes cargadas desde la app
+│   │   └── ondabase.ico
+│   ├── src/
+│   │   ├── components/           # Componentes Astro reutilizables
+│   │   ├── data/
+│   │   │   ├── productos.json    # Fuente de verdad para los productos
+│   │   │   ├── drops.json        # Drops y productos destacados
+│   │   │   └── config.json       # Configuración (hero)
+│   │   ├── pages/
+│   │   │   └── index.astro       # Página principal
+│   │   └── styles/
+│   │       └── global.css
+│   ├── astro.config.mjs
+│   ├── package.json
+│   └── tsconfig.json
+├── admin/                        # App de escritorio Go
+│   ├── fonts/
+│   ├── *.go
+│   ├── *_test.go
+│   ├── go.mod
+│   ├── go.sum
+│   ├── admin.manifest
+│   └── rsrc.syso
+├── admin.exe                     # Binario generado (ignorado)
+├── .gitignore
+├── AGENTS.md
+├── CLAUDE.md
 └── README.md
+```
+
+---
+
+## 🛠️ 4. Comandos
+
+```powershell
+# Web
+cd web
+npm install
+npm run build
+
+# Admin
+cd admin
+go test ./...
+go vet ./...
+go run .
+go build -trimpath -ldflags "-s -w -H=windowsgui" -o ../admin.exe .
+```

@@ -25,12 +25,12 @@ func (a *App) showImagePicker(onPick func(imageChoice), onCancel func()) {
 		}
 	})
 
-	a.hint(p, "Elegí una imagen de public/uploads o subí una nueva desde tu equipo.", 20)
+	a.hint(p, "Elegí una imagen de web/public/uploads o subí una nueva desde tu equipo.", 20)
 
 	sv := a.scrollView(p, 10)
 	names := listUploads(a.root)
 	if len(names) == 0 {
-		a.hint(sv, "No hay imágenes en public/uploads.", 40)
+		a.hint(sv, "No hay imágenes en web/public/uploads.", 40)
 	}
 	for _, name := range names {
 		name := name
@@ -79,5 +79,5 @@ func (a *App) showConfirm(titleText, message, confirmLabel string, onConfirm, on
 	a.button(btns, "Cancelar", btnOutline, 0, 40, onCancel)
 	walk.NewHSpacer(btns)
 
-	a.hint(p, "Los cambios se escriben en src/data/*.json al confirmar.", 18)
+	a.hint(p, "Los cambios se escriben en web/src/data/*.json al confirmar.", 18)
 }

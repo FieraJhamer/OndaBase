@@ -184,7 +184,7 @@ func (a *App) showProductForm(d *prodDraft) {
 
 	pathText := d.Imagen
 	if d.PendingFile != "" {
-		pathText = "Archivo nuevo: " + filepath.Base(d.PendingFile) + " (se copia a public/uploads al guardar)"
+		pathText = "Archivo nuevo: " + filepath.Base(d.PendingFile) + " (se copia a web/public/uploads al guardar)"
 	}
 	if pathText == "" {
 		pathText = "Sin imagen seleccionada."
@@ -247,7 +247,7 @@ func (a *App) saveProductForm(d *prodDraft) {
 			return
 		}
 		if !imageExists(a.root, imagen) {
-			fail("La imagen " + imagen + " no existe en public/uploads. Elegí otra.")
+			fail("La imagen " + imagen + " no existe en web/public/uploads. Elegí otra.")
 			return
 		}
 	}

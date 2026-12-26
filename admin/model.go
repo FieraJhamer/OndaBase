@@ -61,8 +61,8 @@ func findRepoRoot() (string, error) {
 	for _, start := range starts {
 		dir := start
 		for i := 0; i < 6; i++ {
-			if fileExists(filepath.Join(dir, "src", "data", "productos.json")) &&
-				fileExists(filepath.Join(dir, "src", "data", "drops.json")) {
+			if fileExists(filepath.Join(dir, "web", "src", "data", "productos.json")) &&
+				fileExists(filepath.Join(dir, "web", "src", "data", "drops.json")) {
 				return dir, nil
 			}
 			parent := filepath.Dir(dir)
@@ -72,7 +72,7 @@ func findRepoRoot() (string, error) {
 			dir = parent
 		}
 	}
-	return "", errors.New("no se encontró la carpeta del proyecto (src/data/productos.json). Ejecutá el programa desde la raíz del repo o pasá la ruta como argumento.")
+	return "", errors.New("no se encontró la carpeta del proyecto (web/src/data/productos.json). Ejecutá el programa desde la raíz del repo o pasá la ruta como argumento.")
 }
 
 func fileExists(path string) bool {
@@ -81,7 +81,7 @@ func fileExists(path string) bool {
 }
 
 func (s *Store) dataPath(name string) string {
-	return filepath.Join(s.Root, "src", "data", name)
+	return filepath.Join(s.Root, "web", "src", "data", name)
 }
 
 func loadStore(root string) (*Store, error) {
@@ -463,7 +463,7 @@ func validateDrop(d Drop, productos map[string]bool) error {
 }
 
 func uploadsDir(root string) string {
-	return filepath.Join(root, "public", "uploads")
+	return filepath.Join(root, "web", "public", "uploads")
 }
 
 // imageAbs maps a "/uploads/name" web path to a local file path, rejecting traversal.
@@ -502,7 +502,7 @@ func listUploads(root string) []string {
 	return names
 }
 
-// copyImage copies src into public/uploads using baseName as slug and returns its web path.
+// copyImage copies src into web/public/uploads using baseName as slug and returns its web path.
 func copyImage(root, src, baseName string) (string, error) {
 	ext := strings.ToLower(filepath.Ext(src))
 	switch ext {

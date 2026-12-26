@@ -1,43 +1,59 @@
-# Astro Starter Kit: Minimal
+# ONDA BASE
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Catálogo estático de ropa urbana hecho con Astro y app de escritorio en Go para administrar productos, drops, configuración e imágenes.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Estructura
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+OndaBase/
+├── web/                  # Sitio público Astro (deployable autocontenido)
+│   ├── public/uploads/   # Imágenes del catálogo
+│   ├── src/data/         # productos.json, drops.json, config.json
+│   ├── src/pages/        # index.astro
+│   ├── src/components/   # Componentes Astro
+│   └── src/styles/
+├── admin/                # App de escritorio Go (walk)
+│   ├── go.mod
+│   ├── go.sum
+│   ├── *.go
+│   └── fonts/
+├── admin.exe             # Binario generado (ignorado por git)
+├── .gitignore
+├── AGENTS.md
+├── CLAUDE.md
+└── README.md
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Web (Astro)
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Requiere Node.js >= 22.12.
 
-Any static assets, like images, can be placed in the `public/` directory.
+```powershell
+cd web
+npm install
+npm run dev       # desarrollo en http://localhost:4321
+npm run build     # genera web/dist/
+npm run preview   # previsualiza el build
+```
 
-## 🧞 Commands
+En Vercel o Cloudflare Pages, configurar **Root Directory = `web`**.
 
-All commands are run from the root of the project, from a terminal:
+## Admin (Go)
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Requiere Go 1.26.4. La app edita `web/src/data/*.json` y copia las imágenes nuevas a `web/public/uploads/`. No hace commit ni push: esos pasos quedan manuales.
 
-## 👀 Want to learn more?
+```powershell
+cd admin
+go test ./...
+go vet ./...
+go run .          # ejecuta la app desde el código
+go build -trimpath -ldflags "-s -w -H=windowsgui" -o ../admin.exe .
+```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Desde la raíz del repo también se puede abrir el binario ya compilado:
+
+```powershell
+.\admin.exe
+```
+
+La app busca la raíz del repo subiendo desde su ubicación o desde el directorio actual. También acepta una ruta al repo como argumento: `.\admin.exe C:\ruta\a\OndaBase`.

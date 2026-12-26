@@ -40,7 +40,7 @@ func (a *App) renderAjustes(d *heroDraft) {
 
 	pathText := d.Imagen
 	if d.PendingFile != "" {
-		pathText = "Archivo nuevo: " + filepath.Base(d.PendingFile) + " (se copia a public/uploads al guardar)"
+		pathText = "Archivo nuevo: " + filepath.Base(d.PendingFile) + " (se copia a web/public/uploads al guardar)"
 	}
 	if pathText == "" {
 		pathText = "Sin imagen seleccionada."
@@ -94,7 +94,7 @@ func (a *App) saveAjustes(d *heroDraft) {
 			return
 		}
 		if !imageExists(a.root, d.Imagen) {
-			fail("La imagen " + d.Imagen + " no existe en public/uploads. Elegí otra.")
+			fail("La imagen " + d.Imagen + " no existe en web/public/uploads. Elegí otra.")
 			return
 		}
 	}

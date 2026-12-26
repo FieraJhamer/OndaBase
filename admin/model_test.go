@@ -117,7 +117,7 @@ func TestAddDropKeepsSingleDestacado(t *testing.T) {
 
 func TestStoreRoundTripFormatting(t *testing.T) {
 	root := t.TempDir()
-	dataDir := filepath.Join(root, "src", "data")
+	dataDir := filepath.Join(root, "web", "src", "data")
 	if err := os.MkdirAll(dataDir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -179,7 +179,7 @@ func TestStoreRoundTripFormatting(t *testing.T) {
 
 func TestCopyImage(t *testing.T) {
 	root := t.TempDir()
-	uploads := filepath.Join(root, "public", "uploads")
+	uploads := filepath.Join(root, "web", "public", "uploads")
 	os.MkdirAll(uploads, 0755)
 	srcDir := t.TempDir()
 	src := filepath.Join(srcDir, "foto.PNG")
@@ -209,10 +209,10 @@ func TestCopyImage(t *testing.T) {
 
 func TestFindRepoRoot(t *testing.T) {
 	root := t.TempDir()
-	os.MkdirAll(filepath.Join(root, "src", "data"), 0755)
+	os.MkdirAll(filepath.Join(root, "web", "src", "data"), 0755)
 	os.MkdirAll(filepath.Join(root, "admin", "sub"), 0755)
-	os.WriteFile(filepath.Join(root, "src", "data", "productos.json"), []byte("[]"), 0644)
-	os.WriteFile(filepath.Join(root, "src", "data", "drops.json"), []byte("[]"), 0644)
+	os.WriteFile(filepath.Join(root, "web", "src", "data", "productos.json"), []byte("[]"), 0644)
+	os.WriteFile(filepath.Join(root, "web", "src", "data", "drops.json"), []byte("[]"), 0644)
 	wd, _ := os.Getwd()
 	defer os.Chdir(wd)
 	os.Chdir(filepath.Join(root, "admin", "sub"))

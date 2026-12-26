@@ -386,7 +386,7 @@ func (a *App) saveDropForm(d *dropDraft) {
 		return
 	}
 	if d.PendingFile == "" && drop.Portada != "" && !imageExists(a.root, drop.Portada) {
-		fail("La portada " + drop.Portada + " no existe en public/uploads. Elegí otra.")
+		fail("La portada " + drop.Portada + " no existe en web/public/uploads. Elegí otra.")
 		return
 	}
 	if drop.ID == "" {
