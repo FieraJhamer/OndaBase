@@ -1,4 +1,6 @@
 ---
+import { asset, home } from '../lib/paths';
+
 interface Producto {
   id: string;
   nombre: string;
@@ -18,8 +20,8 @@ const { productos } = Astro.props;
 
 <header class="header">
   <div class="header__inner container">
-    <a href="/" class="header__logo">
-      <img src="/logo.png" alt="ONDA BASE" class="header__logo-img" />
+    <a href={home} class="header__logo">
+      <img src={asset('/logo.png')} alt="ONDA BASE" class="header__logo-img" />
     </a>
 
     <div class="header__search" id="header-search">

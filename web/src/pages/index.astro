@@ -7,10 +7,15 @@ import Footer from '../components/Footer.astro';
 import DropCard from '../components/DropCard.astro';
 import DropModal from '../components/DropModal.astro';
 import ProductModal from '../components/ProductModal.astro';
-import productos from '../data/productos.json';
-import drops from '../data/drops.json';
-import config from '../data/config.json';
+import productosData from '../data/productos.json';
+import dropsData from '../data/drops.json';
+import configData from '../data/config.json';
+import { asset } from '../lib/paths';
 import '../styles/global.css';
+
+const productos = productosData.map((p) => ({ ...p, imagen: asset(p.imagen) }));
+const drops = dropsData.map((d) => ({ ...d, portada: asset(d.portada) }));
+const heroImagen = asset(configData.hero.imagen);
 
 const categorias = [...new Set(productos.map(p => p.categoria))];
 
@@ -41,7 +46,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="/ondabase.ico" />
+    <link rel="icon" href={asset('/ondabase.ico')} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Onda Base - Catálogo de ropa urbana." />
     <meta name="generator" content={Astro.generator} />
@@ -55,7 +60,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
     <CartDrawer />
 
     <main>
-      <Hero imagen={config.hero.imagen} />
+      <Hero imagen={heroImagen} />
 
       <section class="section container" id="coleccion">
         <div class="drop-hero">
@@ -127,7 +132,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
       <section class="section container" id="nosotros">
         <div class="about">
           <div class="about__media">
-            <img src="/uploads/londres.jpg" alt="ONDA BASE en Londres, Catamarca" class="about__img" loading="lazy" />
+            <img src={asset('/uploads/londres.jpg')} alt="ONDA BASE en Londres, Catamarca" class="about__img" loading="lazy" />
           </div>
           <div class="about__body">
             <h2 class="section__title about__title">Sobre ONDA BASE</h2>
