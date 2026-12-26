@@ -199,6 +199,15 @@ func TestCopyImage(t *testing.T) {
 	if !imageExists(root, first) || !imageExists(root, second) {
 		t.Error("copied images should exist")
 	}
+	webpSrc := filepath.Join(srcDir, "foto.WEBP")
+	os.WriteFile(webpSrc, []byte("webp-bytes"), 0644)
+	webpPath, err := copyImage(root, webpSrc, "Remera Básica")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if webpPath != "/uploads/remera-basica.webp" || !imageExists(root, webpPath) {
+		t.Errorf("webp copy got %q", webpPath)
+	}
 	if _, err := copyImage(root, filepath.Join(srcDir, "x.exe"), "x"); err == nil {
 		t.Error("expected unsupported extension error")
 	}

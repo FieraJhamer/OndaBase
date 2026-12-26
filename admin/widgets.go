@@ -2,11 +2,14 @@ package main
 
 import (
 	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"unsafe"
 
 	"github.com/lxn/walk"
 	"github.com/lxn/win"
+	"golang.org/x/image/webp"
 )
 
 // box is a custom-painted widget with optional click handling.
@@ -344,6 +347,29 @@ func (a *App) scrollView(parent walk.Container, spacing int) *walk.ScrollView {
 	return sv
 }
 
+// loadWebPBitmap decodes WebP in Go because GDI+ lacks built-in support.
+func loadWebPBitmap(path string) (*walk.Bitmap, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	img, err := webp.Decode(f)
+	if err != nil {
+		return nil, err
+	}
+	return walk.NewBitmapFromImage(img)
+}
+
+// loadImageBitmap uses GDI+ first and falls back to WebP decoding.
+func loadImageBitmap(path string) (*walk.Bitmap, error) {
+	b, err := walk.NewBitmapFromFile(path)
+	if err == nil || !strings.EqualFold(filepath.Ext(path), ".webp") {
+		return b, err
+	}
+	return loadWebPBitmap(path)
+}
+
 // bitmap loads and caches an image for the lifetime of the current page.
 func (a *App) bitmap(path string) *walk.Bitmap {
 	if path == "" {
@@ -352,7 +378,7 @@ func (a *App) bitmap(path string) *walk.Bitmap {
 	if b, ok := a.imgCache[path]; ok {
 		return b
 	}
-	b, err := walk.NewBitmapFromFile(path)
+	b, err := loadImageBitmap(path)
 	if err != nil {
 		b = nil
 	}
