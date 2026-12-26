@@ -1,7 +1,7 @@
 # build output
 dist/
 # admin desktop app binary
-/admin.exe
+admin.exe
 # generated types
 .astro/
 
