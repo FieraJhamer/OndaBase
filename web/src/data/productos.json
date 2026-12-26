@@ -169,5 +169,14 @@
     "talles": ["39", "40", "41", "42", "43"],
     "imagen": "/uploads/dc-court-negras.webp",
     "descripcion": "Nuevas, en caja"
+  },
+  {
+    "id": "adidas-bad-bunny",
+    "nombre": "Adidas Bad Bunny",
+    "precio": 120000,
+    "categoria": "calzado",
+    "talles": ["42", "43"],
+    "imagen": "/uploads/adidas-bad-bunny.webp",
+    "descripcion": "Originales, con todas sus etiquetas en caja"
   }
 ]
