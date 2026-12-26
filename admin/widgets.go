@@ -15,12 +15,15 @@ import (
 // box is a custom-painted widget with optional click handling.
 type box struct {
 	*walk.CustomWidget
-	paint   func(c *walk.Canvas, r walk.Rectangle)
-	onClick func()
-	w, h    int
-	hover   bool
-	pressed bool
-	track   bool
+	paint     func(c *walk.Canvas, r walk.Rectangle)
+	onClick   func()
+	onClickAt func(x, y int)
+	mouseX    int
+	mouseY    int
+	w, h      int
+	hover     bool
+	pressed   bool
+	track     bool
 }
 
 func newBox(parent walk.Container, w, h int, clickable bool, paint func(*walk.Canvas, walk.Rectangle)) *box {
@@ -77,7 +80,7 @@ func (b *box) CreateLayoutItem(ctx *walk.LayoutContext) walk.LayoutItem {
 }
 
 func (b *box) WndProc(hwnd win.HWND, msg uint32, wParam, lParam uintptr) uintptr {
-	if b.onClick != nil {
+	if b.onClick != nil || b.onClickAt != nil {
 		switch msg {
 		case win.WM_LBUTTONDOWN:
 			win.SetFocus(hwnd)
@@ -88,7 +91,12 @@ func (b *box) WndProc(hwnd win.HWND, msg uint32, wParam, lParam uintptr) uintptr
 			b.pressed = false
 			b.Invalidate()
 			if was && b.hover {
-				click(b.onClick)
+				if b.onClickAt != nil {
+					x, y := int(win.GET_X_LPARAM(lParam)), int(win.GET_Y_LPARAM(lParam))
+					click(func() { b.onClickAt(x, y) })
+				} else {
+					click(b.onClick)
+				}
 			}
 		case win.WM_MOUSEMOVE:
 			if !b.track {
@@ -98,6 +106,13 @@ func (b *box) WndProc(hwnd win.HWND, msg uint32, wParam, lParam uintptr) uintptr
 				tme.HwndTrack = hwnd
 				win.TrackMouseEvent(&tme)
 				b.track = true
+			}
+			if b.onClickAt != nil {
+				x, y := int(win.GET_X_LPARAM(lParam)), int(win.GET_Y_LPARAM(lParam))
+				if x != b.mouseX || y != b.mouseY {
+					b.mouseX, b.mouseY = x, y
+					b.Invalidate()
+				}
 			}
 			if !b.hover {
 				b.hover = true

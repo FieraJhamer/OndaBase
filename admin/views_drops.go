@@ -232,7 +232,7 @@ func (a *App) showDropForm(d *dropDraft) {
 
 	section := a.composite(p)
 	vbox(p, section, walk.Margins{}, 4)
-	a.fieldLabel(section, fmt.Sprintf("Productos del drop (%d) · click en el catálogo para agregar", len(d.Productos)))
+	a.fieldLabel(section, fmt.Sprintf("Productos del drop (%d) · click en el producto y luego en Agregar", len(d.Productos)))
 
 	lists := a.composite(section)
 	hbox(section, lists, walk.Margins{}, 24)
@@ -241,8 +241,15 @@ func (a *App) showDropForm(d *dropDraft) {
 	vbox(lists, left, walk.Margins{}, 4)
 	a.fixedLabel(left, "CATÁLOGO DISPONIBLE", a.th.smallBold, colMuted, 18, walk.TextLeft)
 	var applyFilter func()
+	armedID := ""
+	var disarm func()
 	a.lineEdit(left, d.Search, "Buscar producto por nombre o ID...", func(v string) {
 		d.Search = v
+		if armedID != "" && disarm != nil {
+			armedID = ""
+			disarm()
+			disarm = nil
+		}
 		if applyFilter != nil {
 			applyFilter()
 		}
@@ -256,11 +263,24 @@ func (a *App) showDropForm(d *dropDraft) {
 			continue
 		}
 		available = append(available, prod)
-		rows = append(rows, a.productPickRow(leftSV, prod, -1, false, func() {
-			d.Productos = append(d.Productos, prod.ID)
-			d.Sel = -1
-			a.showDropForm(d)
-		}))
+		var row *box
+		row = a.productAddRow(leftSV, prod,
+			func() bool { return armedID == prod.ID },
+			func() {
+				prev := disarm
+				armedID = prod.ID
+				disarm = func() { _ = row.Invalidate() }
+				if prev != nil {
+					prev()
+				}
+				_ = row.Invalidate()
+			},
+			func() {
+				d.Productos = append(d.Productos, prod.ID)
+				d.Sel = -1
+				a.showDropForm(d)
+			})
+		rows = append(rows, row)
 	}
 	if len(available) == 0 {
 		a.hint(leftSV, "Todos los productos ya están en el drop.", 30)
@@ -364,7 +384,6 @@ func (d *dropDraft) removeSel() bool {
 	return true
 }
 
-// productPickRow draws a compact row for the drop's product picker. idx < 0 hides the order number.
 func productMatchesQuery(prod Producto, query string) bool {
 	haystack := normalizeText(prod.Nombre + " " + prod.ID + " " + prod.Categoria)
 	for _, token := range strings.Fields(normalizeText(query)) {
@@ -407,6 +426,76 @@ func (a *App) productPickRow(parent walk.Container, prod Producto, idx int, sele
 			walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
 	})
 	b.onClick = onClick
+	return b
+}
+
+const addButtonWidth = 92
+
+func addButtonRect(r walk.Rectangle) walk.Rectangle {
+	return walk.Rectangle{X: r.X + r.Width - 10 - addButtonWidth, Y: r.Y + (r.Height-30)/2, Width: addButtonWidth, Height: 30}
+}
+
+func pointInRect(x, y int, r walk.Rectangle) bool {
+	return x >= r.X && x < r.X+r.Width && y >= r.Y && y < r.Y+r.Height
+}
+
+// productAddRow arms on the first click and adds only when the Agregar button is clicked.
+func (a *App) productAddRow(parent walk.Container, prod Producto, armed func() bool, onArm, onAdd func()) *box {
+	var b *box
+	b = a.newBox(parent, 0, 40, true, func(c *walk.Canvas, r walk.Rectangle) {
+		isArmed := armed()
+		bg, border := colBgAlt, colBorder
+		if isArmed {
+			bg, border = colSecondary, colPrimary
+		} else if b.hover {
+			border = colPrimary
+		}
+		_ = a.th.fill(c, r, bg)
+		a.th.border(c, r, border)
+
+		x := r.X + 12
+		priceW := 86
+		if isArmed {
+			br := addButtonRect(r)
+			nameW := br.X - 10 - priceW - x
+			a.th.text(c, strings.ToUpper(prod.Nombre), a.th.displaySmall, colText,
+				walk.Rectangle{X: x, Y: r.Y, Width: nameW, Height: r.Height},
+				walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
+			a.th.text(c, formatPrecio(prod.Precio), a.th.small, colMuted,
+				walk.Rectangle{X: br.X - 10 - priceW, Y: r.Y, Width: priceW, Height: r.Height},
+				walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+			btnBg := colPrimary
+			if b.hover && pointInRect(b.mouseX, b.mouseY, br) && !b.pressed {
+				btnBg = colHover
+			}
+			_ = a.th.fill(c, br, btnBg)
+			a.th.text(c, "AGREGAR", a.th.smallBold, colBg, br, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
+			return
+		}
+		nameW := r.X + r.Width - 28 - priceW - x
+		a.th.text(c, strings.ToUpper(prod.Nombre), a.th.displaySmall, colText,
+			walk.Rectangle{X: x, Y: r.Y, Width: nameW, Height: r.Height},
+			walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
+		a.th.text(c, formatPrecio(prod.Precio), a.th.small, colMuted,
+			walk.Rectangle{X: r.X + r.Width - 28 - priceW, Y: r.Y, Width: priceW, Height: r.Height},
+			walk.TextRight|walk.TextVCenter|walk.TextSingleLine)
+	})
+	b.onClick = func() {
+		if armed() {
+			onAdd()
+		} else {
+			onArm()
+		}
+	}
+	b.onClickAt = func(x, y int) {
+		if !armed() {
+			onArm()
+			return
+		}
+		if pointInRect(x, y, addButtonRect(b.ClientBounds())) {
+			onAdd()
+		}
+	}
 	return b
 }
 
