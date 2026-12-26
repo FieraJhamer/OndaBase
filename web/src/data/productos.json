@@ -28,7 +28,7 @@
   },
   {
     "id": "remera-grafica-oliva",
-    "nombre": "Remera Gráfica Oliva",
+    "nombre": "Remera Oversize Oliva",
     "precio": 9800,
     "categoria": "remeras",
     "talles": ["S", "M", "L", "XL"],
@@ -46,7 +46,7 @@
   },
   {
     "id": "buzo-doble-faz-bordeaux",
-    "nombre": "Buzo Doble Faz Bórdó",
+    "nombre": "Buzo Scuffers Bórdó",
     "precio": 21500,
     "categoria": "buzos",
     "talles": ["M", "L", "XL"],
@@ -151,5 +151,23 @@
     "talles": ["Único"],
     "imagen": "/uploads/tote-bag.jpg",
     "descripcion": "Tote bag de arpillera estampado frontal. Capacidad para todo el día."
+  },
+  {
+    "id": "zapatillas-vans",
+    "nombre": "Zapatillas Vans",
+    "precio": 65000,
+    "categoria": "calzado",
+    "talles": ["40", "41", "42"],
+    "imagen": "/uploads/zapatillas-vans.jpg",
+    "descripcion": "Modelo 2019"
+  },
+  {
+    "id": "dc-court-negras",
+    "nombre": "DC Court Negras",
+    "precio": 76000,
+    "categoria": "calzado",
+    "talles": ["39", "40", "41", "42", "43"],
+    "imagen": "/uploads/dc-court-negras.webp",
+    "descripcion": "Nuevas, en caja"
   }
 ]
