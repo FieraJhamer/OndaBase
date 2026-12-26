@@ -19,6 +19,7 @@ type dropDraft struct {
 	PendingFile string
 	Productos   []string
 	Sel         int
+	Search      string
 	Err         string
 }
 
@@ -239,22 +240,58 @@ func (a *App) showDropForm(d *dropDraft) {
 	left := a.composite(lists)
 	vbox(lists, left, walk.Margins{}, 4)
 	a.fixedLabel(left, "CATÁLOGO DISPONIBLE", a.th.smallBold, colMuted, 18, walk.TextLeft)
+	var applyFilter func()
+	a.lineEdit(left, d.Search, "Buscar producto por nombre o ID...", func(v string) {
+		d.Search = v
+		if applyFilter != nil {
+			applyFilter()
+		}
+	})
 	leftSV := a.scrollView(left, 8)
-	available := 0
+	var available []Producto
+	var rows []*box
 	for i := range a.store.Productos {
 		prod := a.store.Productos[i]
 		if d.hasProducto(prod.ID) {
 			continue
 		}
-		available++
-		a.productPickRow(leftSV, prod, -1, false, func() {
+		available = append(available, prod)
+		rows = append(rows, a.productPickRow(leftSV, prod, -1, false, func() {
 			d.Productos = append(d.Productos, prod.ID)
 			d.Sel = -1
 			a.showDropForm(d)
-		})
+		}))
 	}
-	if available == 0 {
+	if len(available) == 0 {
 		a.hint(leftSV, "Todos los productos ya están en el drop.", 30)
+	} else {
+		emptyMsg := ""
+		emptyHint := a.newBox(leftSV, 0, 30, false, func(c *walk.Canvas, r walk.Rectangle) {
+			_ = a.th.fill(c, r, colBg)
+			a.th.text(c, emptyMsg, a.th.small, colMuted, r, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
+		})
+		emptyHint.SetVisible(false)
+		applyFilter = func() {
+			shown := 0
+			for i, prod := range available {
+				match := productMatchesQuery(prod, d.Search)
+				rows[i].SetVisible(match)
+				if match {
+					shown++
+				}
+			}
+			if normalizeText(d.Search) == "" {
+				emptyHint.SetVisible(false)
+			} else if shown == 0 {
+				emptyMsg = fmt.Sprintf("Sin resultados para «%s».", strings.TrimSpace(d.Search))
+				emptyHint.SetVisible(true)
+				emptyHint.Invalidate()
+			} else {
+				emptyHint.SetVisible(false)
+			}
+			scrollToTop(leftSV)
+		}
+		applyFilter()
 	}
 
 	right := a.composite(lists)
@@ -324,6 +361,17 @@ func (d *dropDraft) removeSel() bool {
 	}
 	d.Productos = append(d.Productos[:d.Sel], d.Productos[d.Sel+1:]...)
 	d.Sel = -1
+	return true
+}
+
+// productPickRow draws a compact row for the drop's product picker. idx < 0 hides the order number.
+func productMatchesQuery(prod Producto, query string) bool {
+	haystack := normalizeText(prod.Nombre + " " + prod.ID + " " + prod.Categoria)
+	for _, token := range strings.Fields(normalizeText(query)) {
+		if !strings.Contains(haystack, token) {
+			return false
+		}
+	}
 	return true
 }
 

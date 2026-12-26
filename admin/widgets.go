@@ -347,6 +347,18 @@ func (a *App) scrollView(parent walk.Container, spacing int) *walk.ScrollView {
 	return sv
 }
 
+func scrollToTop(sv *walk.ScrollView) {
+	for i := 0; i < 100; i++ {
+		var si win.SCROLLINFO
+		si.CbSize = uint32(unsafe.Sizeof(si))
+		si.FMask = win.SIF_POS
+		if !win.GetScrollInfo(sv.Handle(), win.SB_VERT, &si) || si.NPos == 0 {
+			return
+		}
+		win.SendMessage(sv.Handle(), win.WM_VSCROLL, uintptr(win.SB_PAGEUP), 0)
+	}
+}
+
 // loadWebPBitmap decodes WebP in Go because GDI+ lacks built-in support.
 func loadWebPBitmap(path string) (*walk.Bitmap, error) {
 	f, err := os.Open(path)
