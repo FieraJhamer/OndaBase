@@ -70,18 +70,16 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
           <p class="drop-hero__tagline">{destacado.tagline}</p>
           <span class="drop-hero__fecha">{fechaDestacado}</span>
         </div>
-        <div id="destacado-grid-wrap">
-          <div class="products-grid products-grid--destacado" id="destacado-grid">
-            {destacado.productos.map((producto) => (
-              <ProductCard
-                id={producto.id}
-                nombre={producto.nombre}
-                precio={producto.precio}
-                imagen={producto.imagen}
-                categoria={producto.categoria}
-              />
-            ))}
-          </div>
+        <div class="products-grid products-grid--destacado" id="destacado-grid">
+          {destacado.productos.map((producto) => (
+            <ProductCard
+              id={producto.id}
+              nombre={producto.nombre}
+              precio={producto.precio}
+              imagen={producto.imagen}
+              categoria={producto.categoria}
+            />
+          ))}
         </div>
         {destacado.productos.length > 4 && (
           <div class="show-more">
@@ -116,18 +114,16 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
             </button>
           ))}
         </div>
-        <div id="productos-grid-wrap">
-          <div class="products-grid" id="productos-grid">
-            {productos.map((producto) => (
-              <ProductCard
-                id={producto.id}
-                nombre={producto.nombre}
-                precio={producto.precio}
-                imagen={producto.imagen}
-                categoria={producto.categoria}
-              />
-            ))}
-          </div>
+        <div class="products-grid" id="productos-grid">
+          {productos.map((producto) => (
+            <ProductCard
+              id={producto.id}
+              nombre={producto.nombre}
+              precio={producto.precio}
+              imagen={producto.imagen}
+              categoria={producto.categoria}
+            />
+          ))}
         </div>
         <div class="show-more">
           <button class="show-more__btn" id="ver-mas-btn" type="button">Mostrar más</button>
@@ -158,75 +154,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 
     <script>
       document.addEventListener('DOMContentLoaded', () => {
-        const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        function cancelarAnimacion(wrap) {
-          if (!wrap || !wrap._animacion) return;
-          cancelAnimationFrame(wrap._animacion.raf);
-          wrap._animacion = null;
-          wrap.style.height = '';
-          wrap.style.overflow = '';
-        }
-
-        function animarAltura(wrap, cambio, opciones = {}) {
-          if (!wrap) {
-            cambio();
-            opciones.alTerminar?.();
-            return;
-          }
-
-          const altoAntes = wrap.getBoundingClientRect().height;
-          cancelarAnimacion(wrap);
-          cambio();
-          const altoDespues = wrap.getBoundingClientRect().height;
-
-          let destinoScroll = null;
-          const scrollAntes = window.scrollY;
-          if (opciones.scrollA) {
-            const rect = opciones.scrollA.getBoundingClientRect();
-            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-            const centrado = rect.top + scrollAntes - (window.innerHeight - rect.height) / 2;
-            destinoScroll = Math.max(0, Math.min(centrado, maxScroll));
-          }
-
-          if (reducirMovimiento || Math.abs(altoAntes - altoDespues) < 1) {
-            if (destinoScroll !== null) window.scrollTo({ top: destinoScroll, behavior: 'instant' });
-            opciones.alTerminar?.();
-            return;
-          }
-
-          wrap.style.overflow = 'hidden';
-          wrap.style.height = `${altoAntes}px`;
-          const animacion = { raf: 0 };
-          const inicio = performance.now();
-          const duracion = 350;
-          wrap._animacion = animacion;
-
-          const paso = (ahora) => {
-            if (wrap._animacion !== animacion) return;
-            const t = Math.min((ahora - inicio) / duracion, 1);
-            const progreso = 1 - Math.pow(1 - t, 3);
-            wrap.style.height = `${altoAntes + (altoDespues - altoAntes) * progreso}px`;
-            if (destinoScroll !== null) {
-              window.scrollTo({
-                top: scrollAntes + (destinoScroll - scrollAntes) * progreso,
-                behavior: 'instant',
-              });
-            }
-            if (t < 1) {
-              animacion.raf = requestAnimationFrame(paso);
-              return;
-            }
-            wrap._animacion = null;
-            wrap.style.height = '';
-            wrap.style.overflow = '';
-            opciones.alTerminar?.();
-          };
-          animacion.raf = requestAnimationFrame(paso);
-        }
-
         const dropGrid = document.getElementById('destacado-grid');
-        const dropGridWrap = document.getElementById('destacado-grid-wrap');
         const dropBtnMas = document.getElementById('destacado-mas-btn');
         if (dropGrid && dropBtnMas) {
           const dropCards = Array.from(dropGrid.querySelectorAll('.product-card'));
@@ -242,7 +170,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 
           dropBtnMas.addEventListener('click', () => {
             dropExpandido = !dropExpandido;
-            animarAltura(dropGridWrap, aplicarDestacado);
+            aplicarDestacado();
           });
 
           aplicarDestacado();
@@ -250,16 +178,11 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 
         const filterBtns = document.querySelectorAll('.filter-btn');
         const grid = document.getElementById('productos-grid');
-        const gridWrap = document.getElementById('productos-grid-wrap');
         const btnMas = document.getElementById('ver-mas-btn');
         const cards = grid ? Array.from(grid.querySelectorAll('.product-card')) : [];
         const FILAS_INICIALES = 3;
         let mostrarTodo = false;
         let limite = 0;
-
-        cards.forEach((card, i) => {
-          card.dataset.indice = String(i);
-        });
 
         function medirColumnas() {
           if (!grid) return 1;
@@ -304,27 +227,25 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
             filterBtns.forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             mostrarTodo = false;
-            cancelarAnimacion(gridWrap);
             aplicar();
           });
         });
 
         btnMas?.addEventListener('click', () => {
           mostrarTodo = !mostrarTodo;
-          animarAltura(gridWrap, aplicar, {
-            scrollA: mostrarTodo ? null : btnMas,
-          });
+          aplicar();
+          if (!mostrarTodo) {
+            btnMas.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+              block: 'center',
+            });
+          }
         });
 
         let resizeTimer;
         window.addEventListener('resize', () => {
           clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(() => {
-            if (!mostrarTodo) {
-              cancelarAnimacion(gridWrap);
-              recalcularyAplicar();
-            }
-          }, 150);
+          resizeTimer = setTimeout(recalcularyAplicar, 150);
         });
       });
     </script>
