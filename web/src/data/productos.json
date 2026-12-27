@@ -187,5 +187,14 @@
     "talles": ["39", "40", "41", "42"],
     "imagen": "/uploads/nike-airmax-plus-negras.webp",
     "descripcion": "Importadas, caja en inglés"
+  },
+  {
+    "id": "buzo-dc-star-negro",
+    "nombre": "Buzo DC Star Negro",
+    "precio": 35000,
+    "categoria": "buzos",
+    "talles": ["M", "L", "XL"],
+    "imagen": "/uploads/buzo-dc-star-negro.webp",
+    "descripcion": "Acolchado, disponible para entrega inmediata"
   }
 ]
