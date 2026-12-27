@@ -70,16 +70,18 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
           <p class="drop-hero__tagline">{destacado.tagline}</p>
           <span class="drop-hero__fecha">{fechaDestacado}</span>
         </div>
-        <div class="products-grid products-grid--destacado" id="destacado-grid">
-          {destacado.productos.map((producto) => (
-            <ProductCard
-              id={producto.id}
-              nombre={producto.nombre}
-              precio={producto.precio}
-              imagen={producto.imagen}
-              categoria={producto.categoria}
-            />
-          ))}
+        <div id="destacado-grid-wrap">
+          <div class="products-grid products-grid--destacado" id="destacado-grid">
+            {destacado.productos.map((producto) => (
+              <ProductCard
+                id={producto.id}
+                nombre={producto.nombre}
+                precio={producto.precio}
+                imagen={producto.imagen}
+                categoria={producto.categoria}
+              />
+            ))}
+          </div>
         </div>
         {destacado.productos.length > 4 && (
           <div class="show-more">
@@ -114,16 +116,18 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
             </button>
           ))}
         </div>
-        <div class="products-grid" id="productos-grid">
-          {productos.map((producto) => (
-            <ProductCard
-              id={producto.id}
-              nombre={producto.nombre}
-              precio={producto.precio}
-              imagen={producto.imagen}
-              categoria={producto.categoria}
-            />
-          ))}
+        <div id="productos-grid-wrap">
+          <div class="products-grid" id="productos-grid">
+            {productos.map((producto) => (
+              <ProductCard
+                id={producto.id}
+                nombre={producto.nombre}
+                precio={producto.precio}
+                imagen={producto.imagen}
+                categoria={producto.categoria}
+              />
+            ))}
+          </div>
         </div>
         <div class="show-more">
           <button class="show-more__btn" id="ver-mas-btn" type="button">Mostrar más</button>
@@ -154,7 +158,53 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 
     <script>
       document.addEventListener('DOMContentLoaded', () => {
+        const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function cancelarAnimacion(wrap) {
+          if (!wrap || !wrap._animacion) return;
+          const animacion = wrap._animacion;
+          wrap._animacion = null;
+          wrap.style.overflow = '';
+          animacion.cancel();
+        }
+
+        function animarAltura(wrap, cambio, alTerminar) {
+          if (!wrap || !wrap.animate || reducirMovimiento) {
+            cambio();
+            alTerminar?.();
+            return;
+          }
+
+          const altoAntes = wrap.getBoundingClientRect().height;
+          cancelarAnimacion(wrap);
+          cambio();
+          const altoDespues = wrap.getBoundingClientRect().height;
+          if (Math.abs(altoAntes - altoDespues) < 1) {
+            alTerminar?.();
+            return;
+          }
+
+          wrap.style.overflow = 'hidden';
+          const animacion = wrap.animate(
+            [{ height: `${altoAntes}px` }, { height: `${altoDespues}px` }],
+            { duration: 350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          wrap._animacion = animacion;
+
+          const limpiar = () => {
+            if (wrap._animacion !== animacion) return;
+            wrap._animacion = null;
+            wrap.style.overflow = '';
+          };
+          animacion.addEventListener('finish', () => {
+            limpiar();
+            alTerminar?.();
+          });
+          animacion.addEventListener('cancel', limpiar);
+        }
+
         const dropGrid = document.getElementById('destacado-grid');
+        const dropGridWrap = document.getElementById('destacado-grid-wrap');
         const dropBtnMas = document.getElementById('destacado-mas-btn');
         if (dropGrid && dropBtnMas) {
           const dropCards = Array.from(dropGrid.querySelectorAll('.product-card'));
@@ -170,7 +220,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 
           dropBtnMas.addEventListener('click', () => {
             dropExpandido = !dropExpandido;
-            aplicarDestacado();
+            animarAltura(dropGridWrap, aplicarDestacado);
           });
 
           aplicarDestacado();
@@ -178,6 +228,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 
         const filterBtns = document.querySelectorAll('.filter-btn');
         const grid = document.getElementById('productos-grid');
+        const gridWrap = document.getElementById('productos-grid-wrap');
         const btnMas = document.getElementById('ver-mas-btn');
         const cards = grid ? Array.from(grid.querySelectorAll('.product-card')) : [];
         const FILAS_INICIALES = 3;
@@ -231,23 +282,28 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
             filterBtns.forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             mostrarTodo = false;
+            cancelarAnimacion(gridWrap);
             aplicar();
           });
         });
 
         btnMas?.addEventListener('click', () => {
           mostrarTodo = !mostrarTodo;
-          aplicar();
-          if (!mostrarTodo) {
-            btnMas.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
+          animarAltura(gridWrap, aplicar, () => {
+            if (!mostrarTodo) {
+              btnMas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          });
         });
 
         let resizeTimer;
         window.addEventListener('resize', () => {
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(() => {
-            if (!mostrarTodo) recalcularyAplicar();
+            if (!mostrarTodo) {
+              cancelarAnimacion(gridWrap);
+              recalcularyAplicar();
+            }
           }, 150);
         });
       });
