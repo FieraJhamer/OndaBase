@@ -5,7 +5,7 @@
     "tagline": "Primera entrega. Esenciales en negro y blanco para arrancar con todo.",
     "fecha": "2026-01-15",
     "destacado": true,
-    "portada": "/uploads/remera-negra.jpg",
+    "portada": "/uploads/remera-negra.webp",
     "productos": ["dc-court-negras", "remera-basica-negra", "cargo-negro", "buzo-canguro-negro", "campera-bomber-negra", "zapatillas-vans"]
   },
   {
@@ -14,7 +14,7 @@
     "tagline": "Oliva y bórdó. Paleta cálida para la nueva temporada.",
     "fecha": "2026-02-02",
     "destacado": false,
-    "portada": "/uploads/remera-grafica-oliva.jpg",
+    "portada": "/uploads/remera-grafica-oliva.webp",
     "productos": ["remera-grafica-oliva", "buzo-doble-faz-bordeaux"]
   },
   {
@@ -23,7 +23,7 @@
     "tagline": "Denim oversized para dominar la calle.",
     "fecha": "2026-03-20",
     "destacado": false,
-    "portada": "/uploads/camisa-denim.jpg",
+    "portada": "/uploads/camisa-denim.webp",
     "productos": ["camisa-denim", "camisa-chambray"]
   },
   {
@@ -32,7 +32,7 @@
     "tagline": "Layering con actitud. Buzos, joggers y el bucket hat de la casa.",
     "fecha": "2026-04-05",
     "destacado": false,
-    "portada": "/uploads/buzo-oversized-gris.jpg",
+    "portada": "/uploads/buzo-oversized-gris.webp",
     "productos": ["buzo-oversized-gris", "jogger-negro", "bucket-hat"]
   },
   {
@@ -41,7 +41,7 @@
     "tagline": "Bombers, shorts y básicos para el que camina rápido.",
     "fecha": "2026-05-10",
     "destacado": false,
-    "portada": "/uploads/campera-bomber-negra.jpg",
+    "portada": "/uploads/campera-bomber-negra.webp",
     "productos": ["campera-bomber-negra", "short-cargo", "remera-basica-blanca"]
   },
   {
@@ -50,7 +50,7 @@
     "tagline": "Funcionalidad con actitud. Bolsillos donde los necesitás y el logo bien visible.",
     "fecha": "2026-07-22",
     "destacado": false,
-    "portada": "/uploads/cargo-negro.jpg",
+    "portada": "/uploads/cargo-negro.webp",
     "productos": ["cargo-negro", "gorra-ondabase", "tote-bag-ondabase"]
   },
   {

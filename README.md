@@ -40,7 +40,7 @@ En Vercel o Cloudflare Pages, configurar **Root Directory = `web`**.
 
 ## Admin (Go)
 
-Requiere Go 1.26.4. La app edita `web/src/data/*.json` y copia las imágenes nuevas a `web/public/uploads/`. No hace commit ni push: esos pasos quedan manuales.
+Requiere Go 1.26.4 y Git. La app edita `web/src/data/*.json` (incluye `hero.imagen` y `nosotros.imagen` en `config.json`) y guarda las imágenes nuevas en `web/public/uploads/` como **WebP** (calidad 80, lado máximo 1600 px, orientación EXIF corregida y sin metadatos). En **Ajustes**, el botón **Optimizar imágenes** procesa las imágenes existentes, actualiza automáticamente las referencias en los JSON y solo reemplaza las que quedan más livianas; las ya optimizadas no se recomprimen. El botón **Publicar** del header hace commit y push automáticamente de los archivos que maneja la app (`web/src/data/*.json`, `web/src/pages/index.astro` y `web/public/uploads/`) usando el Git y las credenciales configuradas en el equipo, sin tocar otros archivos. Después crea y pushea un tag `deploy-*`, que es el único disparador del workflow de deploy; un push normal a `master` no despliega.
 
 ```powershell
 cd admin

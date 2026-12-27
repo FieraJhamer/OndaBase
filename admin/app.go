@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/lxn/walk"
 )
@@ -25,6 +26,16 @@ type App struct {
 
 	notice    string
 	noticeErr bool
+
+	publishBtn *box
+	publishing bool
+	publishSeq int
+	publishMsg string
+	publishErr bool
+
+	optimizing   bool
+	imagesStatus string
+	imagesErr    bool
 
 	imgCache map[string]*walk.Bitmap
 	icon     *walk.Icon
@@ -142,6 +153,32 @@ func (a *App) build() {
 		a.navs = append(a.navs, b)
 	}
 
+	a.publishBtn = a.newBox(header, 132, 38, true, func(c *walk.Canvas, r walk.Rectangle) {
+		label := "PUBLICAR"
+		bg, fg, border := colAccent, colBg, colAccent
+		if a.publishing {
+			label = "PUBLICANDO..."
+			bg, border = colMuted, colMuted
+		} else if a.publishMsg != "" {
+			label = strings.ToUpper(a.publishMsg)
+			bg, fg, border = colPrimary, colBg, colPrimary
+			if a.publishErr {
+				bg, fg, border = colError, colBg, colError
+			} else if a.publishMsg == "Publicado." {
+				bg, fg, border = colSuccess, colBg, colSuccess
+			}
+		} else if a.publishBtn.hover {
+			bg, border = colAccentHov, colAccentHov
+		}
+		if a.publishBtn.pressed && !a.publishing {
+			bg, border = colHover, colHover
+		}
+		_ = a.th.fill(c, r, bg)
+		a.th.border(c, r, border)
+		a.th.text(c, label, a.th.smallBold, fg, r, walk.TextCenter|walk.TextVCenter|walk.TextSingleLine)
+	})
+	a.publishBtn.onClick = a.publish
+
 	// 1px separator like the header border on the site.
 	a.newBox(mw, 0, 1, false, func(c *walk.Canvas, r walk.Rectangle) {
 		_ = a.th.fill(c, r, colBorder)
@@ -215,12 +252,49 @@ func (a *App) setNotice(msg string, isErr bool) {
 	a.noticeErr = isErr
 }
 
+func (a *App) setPublishStatus(msg string, isErr bool) {
+	a.publishMsg = msg
+	a.publishErr = isErr
+	if a.publishBtn != nil {
+		a.publishBtn.Invalidate()
+	}
+}
+
+func (a *App) publish() {
+	if a.publishing {
+		return
+	}
+	a.publishSeq++
+	seq := a.publishSeq
+	a.publishing = true
+	a.setPublishStatus("", false)
+	go func() {
+		err := publishChanges(a.root)
+		a.mw.Synchronize(func() {
+			a.publishing = false
+			if err != nil {
+				a.setPublishStatus("Error al publicar.", true)
+				walk.MsgBox(a.mw, "ONDA BASE - Publicar", "No se pudo publicar:\n"+err.Error(), walk.MsgBoxIconError)
+				return
+			}
+			a.setPublishStatus("Publicado.", false)
+			time.AfterFunc(2*time.Second, func() {
+				a.mw.Synchronize(func() {
+					if a.publishSeq == seq && !a.publishing {
+						a.setPublishStatus("", false)
+					}
+				})
+			})
+		})
+	}()
+}
+
 func (a *App) pageFooter(parent walk.Container) {
 	if a.notice != "" {
 		ok := !a.noticeErr
 		a.noticeLabel(parent, a.notice, ok)
 	}
-	a.textBox(parent, "Los cambios se guardan en web/src/data/*.json y las imágenes en web/public/uploads/. Después hacé commit y push para publicarlos.", a.th.tiny, colMuted, 18, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
+	a.textBox(parent, "Los cambios se guardan en web/src/data/*.json y las imágenes en web/public/uploads/. Usá PUBLICAR para subirlos al sitio.", a.th.tiny, colMuted, 18, walk.TextLeft|walk.TextVCenter|walk.TextSingleLine|walk.TextEndEllipsis)
 }
 
 func (a *App) absImage(webPath string) string {

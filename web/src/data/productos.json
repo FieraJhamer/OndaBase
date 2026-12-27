@@ -5,7 +5,7 @@
     "precio": 8500,
     "categoria": "remeras",
     "talles": ["S", "M", "L", "L"],
-    "imagen": "/uploads/remera-negra.jpg",
+    "imagen": "/uploads/remera-negra.webp",
     "descripcion": "Remera oversized de algodón 100%. Estampado ONDA BASE en pecho."
   },
   {
@@ -23,7 +23,7 @@
     "precio": 8500,
     "categoria": "remeras",
     "talles": ["S", "M", "L", "XL"],
-    "imagen": "/uploads/remera-basica-blanca.jpg",
+    "imagen": "/uploads/remera-basica-blanca.webp",
     "descripcion": "Remera básica blanca de algodón. El fondo del uniforme urbano."
   },
   {
@@ -32,7 +32,7 @@
     "precio": 9800,
     "categoria": "remeras",
     "talles": ["S", "M", "L", "XL"],
-    "imagen": "/uploads/remera-grafica-oliva.jpg",
+    "imagen": "/uploads/remera-grafica-oliva.webp",
     "descripcion": "Remera oversized tono oliva con gráfica trasera ONDA BASE."
   },
   {
@@ -41,7 +41,7 @@
     "precio": 18000,
     "categoria": "buzos",
     "talles": ["M", "L", "XL"],
-    "imagen": "/uploads/buzo-negro.jpg",
+    "imagen": "/uploads/buzo-negro.webp",
     "descripcion": "Buzo canguro con capucha. Forro interior frisé. Estampado frontal."
   },
   {
@@ -50,7 +50,7 @@
     "precio": 21500,
     "categoria": "buzos",
     "talles": ["M", "L", "XL"],
-    "imagen": "/uploads/buzo-doble-faz-bordeaux.jpg",
+    "imagen": "/uploads/buzo-doble-faz-bordeaux.webp",
     "descripcion": "Buzo reversible doble faz tono bórdó. Amplio, pesado y cómodo."
   },
   {
@@ -59,7 +59,7 @@
     "precio": 19000,
     "categoria": "buzos",
     "talles": ["S", "M", "L", "XL"],
-    "imagen": "/uploads/buzo-oversized-gris.jpg",
+    "imagen": "/uploads/buzo-oversized-gris.webp",
     "descripcion": "Buzo oversized gris jaspeado. Cuello redondo y mangas raglán."
   },
   {
@@ -68,7 +68,7 @@
     "precio": 19500,
     "categoria": "camisas",
     "talles": ["S", "M", "L", "XL"],
-    "imagen": "/uploads/camisa-chambray.jpg",
+    "imagen": "/uploads/camisa-chambray.webp",
     "descripcion": "Camisa chambray lavado, corte holgado. Ideal para capas."
   },
   {
@@ -77,7 +77,7 @@
     "precio": 22000,
     "categoria": "camisas",
     "talles": ["S", "M", "L"],
-    "imagen": "/uploads/camisa-denim.jpg",
+    "imagen": "/uploads/camisa-denim.webp",
     "descripcion": "Camisa denim lavado, corte oversized. Botones metal."
   },
   {
@@ -86,7 +86,7 @@
     "precio": 32000,
     "categoria": "camperas",
     "talles": ["S", "M", "L", "XL"],
-    "imagen": "/uploads/campera-bomber-negra.jpg",
+    "imagen": "/uploads/campera-bomber-negra.webp",
     "descripcion": "Bomber de relleno tono negro. Manga matelassé, logo bordado en el pecho."
   },
   {
@@ -95,7 +95,7 @@
     "precio": 20000,
     "categoria": "pantalones",
     "talles": ["S", "M", "L", "XL"],
-    "imagen": "/uploads/cargo-negro.jpg",
+    "imagen": "/uploads/cargo-negro.webp",
     "descripcion": "Pantalón cargo con bolsillos laterales. Tela resistente."
   },
   {
@@ -104,7 +104,7 @@
     "precio": 18500,
     "categoria": "pantalones",
     "talles": ["S", "M", "L", "XL"],
-    "imagen": "/uploads/jogger-negro.jpg",
+    "imagen": "/uploads/jogger-negro.webp",
     "descripcion": "Jogger de felpa con elástico en tobillo y tiro medio."
   },
   {
@@ -122,7 +122,7 @@
     "precio": 15000,
     "categoria": "shorts",
     "talles": ["S", "M", "L", "XL"],
-    "imagen": "/uploads/short-cargo.jpg",
+    "imagen": "/uploads/short-cargo.webp",
     "descripcion": "Short cargo de gabardina con bolsillos cargo. Largo por la rodilla."
   },
   {
@@ -131,7 +131,7 @@
     "precio": 6500,
     "categoria": "accesorios",
     "talles": ["Único"],
-    "imagen": "/uploads/gorra.jpg",
+    "imagen": "/uploads/gorra.webp",
     "descripcion": "Gorra snapback. Bordado 3D ONDA BASE en frente."
   },
   {
@@ -140,7 +140,7 @@
     "precio": 7800,
     "categoria": "accesorios",
     "talles": ["Único"],
-    "imagen": "/uploads/bucket-hat.jpg",
+    "imagen": "/uploads/bucket-hat.webp",
     "descripcion": "Bucket hat de tela liviana con logo bordado. Talle único."
   },
   {
@@ -149,7 +149,7 @@
     "precio": 5500,
     "categoria": "accesorios",
     "talles": ["Único"],
-    "imagen": "/uploads/tote-bag.jpg",
+    "imagen": "/uploads/tote-bag.webp",
     "descripcion": "Tote bag de arpillera estampado frontal. Capacidad para todo el día."
   },
   {
@@ -158,7 +158,7 @@
     "precio": 65000,
     "categoria": "calzado",
     "talles": ["40", "41", "42"],
-    "imagen": "/uploads/zapatillas-vans.jpg",
+    "imagen": "/uploads/zapatillas-vans.webp",
     "descripcion": "Modelo 2019"
   },
   {
@@ -185,7 +185,7 @@
     "precio": 200000,
     "categoria": "calzado",
     "talles": ["39", "40", "41", "42"],
-    "imagen": "/uploads/nike-airmax-plus-negras.jpg",
+    "imagen": "/uploads/nike-airmax-plus-negras.webp",
     "descripcion": "Importadas, caja en inglés"
   }
 ]

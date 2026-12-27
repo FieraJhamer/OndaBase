@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -41,6 +40,9 @@ type Config struct {
 	Hero struct {
 		Imagen string `json:"imagen"`
 	} `json:"hero"`
+	Nosotros struct {
+		Imagen string `json:"imagen"`
+	} `json:"nosotros"`
 }
 
 type Store struct {
@@ -117,6 +119,10 @@ func loadStore(root string) (*Store, error) {
 
 // writeJSON writes already formatted JSON atomically, keeping the repo's hand-written style.
 func writeJSON(path string, data []byte) error {
+	return writeFileAtomic(path, data)
+}
+
+func writeFileAtomic(path string, data []byte) error {
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, data, 0644); err != nil {
 		return err
@@ -195,7 +201,7 @@ func marshalDrops(drops []Drop) []byte {
 }
 
 func marshalConfig(c Config) []byte {
-	return []byte("{\n  \"hero\": {\n    \"imagen\": " + jsonString(c.Hero.Imagen) + "\n  }\n}")
+	return []byte("{\n  \"hero\": {\n    \"imagen\": " + jsonString(c.Hero.Imagen) + "\n  },\n  \"nosotros\": {\n    \"imagen\": " + jsonString(c.Nosotros.Imagen) + "\n  }\n}")
 }
 
 func (s *Store) saveProductos() error {
@@ -502,12 +508,9 @@ func listUploads(root string) []string {
 	return names
 }
 
-// copyImage copies src into web/public/uploads using baseName as slug and returns its web path.
+// copyImage encodes src as optimized WebP in web/public/uploads using baseName as slug.
 func copyImage(root, src, baseName string) (string, error) {
-	ext := strings.ToLower(filepath.Ext(src))
-	switch ext {
-	case ".jpg", ".jpeg", ".png", ".webp":
-	default:
+	if !isUploadExt(filepath.Ext(src)) {
 		return "", errors.New("Formato no soportado. Usá JPG, PNG o WEBP.")
 	}
 	info, err := os.Stat(src)
@@ -517,6 +520,10 @@ func copyImage(root, src, baseName string) (string, error) {
 	if info.Size() > 20<<20 {
 		return "", errors.New("La imagen supera los 20 MB.")
 	}
+	data, err := encodeImageFile(src)
+	if err != nil {
+		return "", errors.New("No se pudo procesar la imagen: " + err.Error())
+	}
 	dir := uploadsDir(root)
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return "", err
@@ -525,30 +532,14 @@ func copyImage(root, src, baseName string) (string, error) {
 	if base == "" {
 		base = "imagen"
 	}
-	name := base + ext
+	name := base + ".webp"
 	for n := 2; ; n++ {
 		if _, err := os.Stat(filepath.Join(dir, name)); os.IsNotExist(err) {
 			break
 		}
-		name = base + "-" + strconv.Itoa(n) + ext
+		name = base + "-" + strconv.Itoa(n) + ".webp"
 	}
-	in, err := os.Open(src)
-	if err != nil {
-		return "", err
-	}
-	defer in.Close()
-	outPath := filepath.Join(dir, name)
-	out, err := os.Create(outPath)
-	if err != nil {
-		return "", err
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		out.Close()
-		os.Remove(outPath)
-		return "", err
-	}
-	if err := out.Close(); err != nil {
-		os.Remove(outPath)
+	if err := writeFileAtomic(filepath.Join(dir, name), data); err != nil {
 		return "", err
 	}
 	return "/uploads/" + name, nil

@@ -285,7 +285,7 @@ func (a *App) saveProductForm(d *prodDraft) {
 		a.showProductForm(d)
 		return
 	}
-	a.setNotice("Producto guardado: "+p.Nombre+". Recordá hacer commit y push para publicarlo.", false)
+	a.setNotice("Producto guardado: "+p.Nombre+". Usá Publicar para subirlo al sitio.", false)
 	a.showProductos()
 }
 

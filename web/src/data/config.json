@@ -1,5 +1,8 @@
 {
   "hero": {
-    "imagen": "/uploads/hero.jpg"
+    "imagen": "/uploads/hero.webp"
+  },
+  "nosotros": {
+    "imagen": "/uploads/londres.webp"
   }
 }

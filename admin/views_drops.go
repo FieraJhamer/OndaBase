@@ -546,7 +546,7 @@ func (a *App) saveDropForm(d *dropDraft) {
 		a.showDropForm(d)
 		return
 	}
-	a.setNotice("Drop guardado: "+drop.Nombre+". Recordá hacer commit y push para publicarlo.", false)
+	a.setNotice("Drop guardado: "+drop.Nombre+". Usá Publicar para subirlo al sitio.", false)
 	a.showDrops()
 }
 

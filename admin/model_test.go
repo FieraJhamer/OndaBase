@@ -1,6 +1,9 @@
 package main
 
 import (
+	"image"
+	"image/color"
+	"image/png"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -146,6 +149,9 @@ func TestStoreRoundTripFormatting(t *testing.T) {
 	config := `{
   "hero": {
     "imagen": "/uploads/hero.jpg"
+  },
+  "nosotros": {
+    "imagen": "/uploads/londres.jpg"
   }
 }`
 	os.WriteFile(filepath.Join(dataDir, "productos.json"), []byte(productos), 0644)
@@ -177,13 +183,33 @@ func TestStoreRoundTripFormatting(t *testing.T) {
 
 }
 
+func writeTestPNG(t *testing.T, path string, w, h int) {
+	t.Helper()
+	img := image.NewNRGBA(image.Rect(0, 0, w, h))
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			img.SetNRGBA(x, y, color.NRGBA{R: uint8(x), G: uint8(y), B: uint8(x + y), A: 255})
+		}
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := png.Encode(f, img); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestCopyImage(t *testing.T) {
 	root := t.TempDir()
 	uploads := filepath.Join(root, "web", "public", "uploads")
 	os.MkdirAll(uploads, 0755)
 	srcDir := t.TempDir()
 	src := filepath.Join(srcDir, "foto.PNG")
-	os.WriteFile(src, []byte("png-bytes"), 0644)
+	writeTestPNG(t, src, 2000, 1000)
 
 	first, err := copyImage(root, src, "Remera Básica")
 	if err != nil {
@@ -193,20 +219,24 @@ func TestCopyImage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if first != "/uploads/remera-basica.png" || second != "/uploads/remera-basica-2.png" {
+	if first != "/uploads/remera-basica.webp" || second != "/uploads/remera-basica-2.webp" {
 		t.Errorf("got %q and %q", first, second)
 	}
 	if !imageExists(root, first) || !imageExists(root, second) {
 		t.Error("copied images should exist")
 	}
-	webpSrc := filepath.Join(srcDir, "foto.WEBP")
-	os.WriteFile(webpSrc, []byte("webp-bytes"), 0644)
-	webpPath, err := copyImage(root, webpSrc, "Remera Básica")
-	if err != nil {
+	if cfg, err := decodeImageFile(imageAbs(root, first)); err != nil {
+		t.Fatal(err)
+	} else if b := cfg.Bounds(); b.Dx() != maxImageSide || b.Dy() != 800 {
+		t.Errorf("resized image = %dx%d, want %dx800", b.Dx(), b.Dy(), maxImageSide)
+	}
+	if _, err := copyImage(root, src, "Remera Básica"); err != nil {
 		t.Fatal(err)
 	}
-	if webpPath != "/uploads/remera-basica.webp" || !imageExists(root, webpPath) {
-		t.Errorf("webp copy got %q", webpPath)
+	bad := filepath.Join(srcDir, "rota.jpg")
+	os.WriteFile(bad, []byte("not an image"), 0644)
+	if _, err := copyImage(root, bad, "rota"); err == nil {
+		t.Error("expected decode error for invalid image")
 	}
 	if _, err := copyImage(root, filepath.Join(srcDir, "x.exe"), "x"); err == nil {
 		t.Error("expected unsupported extension error")

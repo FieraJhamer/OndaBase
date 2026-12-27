@@ -16,6 +16,7 @@ import '../styles/global.css';
 const productos = productosData.map((p) => ({ ...p, imagen: asset(p.imagen) }));
 const drops = dropsData.map((d) => ({ ...d, portada: asset(d.portada) }));
 const heroImagen = asset(configData.hero.imagen);
+const nosotrosImagen = asset(configData.nosotros.imagen);
 
 const categorias = [...new Set(productos.map(p => p.categoria))];
 
@@ -53,7 +54,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet" />
-    <title>Onda Base - Ropa urbana</title>
+    <title>Onda Base</title>
   </head>
   <body>
     <Header productos={productos} />
@@ -132,7 +133,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
       <section class="section container" id="nosotros">
         <div class="about">
           <div class="about__media">
-            <img src={asset('/uploads/londres.jpg')} alt="ONDA BASE en Londres, Catamarca" class="about__img" loading="lazy" />
+            <img src={nosotrosImagen} alt="ONDA BASE en Londres, Catamarca" class="about__img" loading="lazy" />
           </div>
           <div class="about__body">
             <h2 class="section__title about__title">Sobre ONDA BASE</h2>

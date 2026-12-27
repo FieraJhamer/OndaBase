@@ -19,8 +19,8 @@ Documentación y especificaciones técnicas para la landing/mostrador de ropa ur
 1. **Sitio Web:** [Astro.build](https://astro.build/) + **Vite** en `web/` (HTML estático y soporte nativo para JSON/Markdown).
 2. **Estilos:** CSS3 nativo (Variables CSS) respetando la paleta de colores urbana/oscura actual (`#0a0d0d`, `#c9c9c9`, `#2f2f2f`).
 3. **Persistencia de Datos:** Archivos locales en `web/src/data/`: `productos.json`, `drops.json` y `config.json`.
-4. **Administración Visual (App de Escritorio):** App nativa en Go con `lxn/walk` en `admin/`. Permite crear/modificar productos, drops, precios, imágenes y configuración sin tocar código. No hace commit ni push.
-5. **Hosting & Deployment:** [Vercel](https://vercel.com/) o [Cloudflare Pages](https://pages.cloudflare.com/) con **Root Directory = `web`** (despliegue continuo al hacer `git push`).
+4. **Administración Visual (App de Escritorio):** App nativa en Go con `lxn/walk` en `admin/`. Permite crear/modificar productos, drops, precios, imágenes y configuración sin tocar código. Las imágenes subidas se convierten a WebP (calidad 80, lado máximo 1600 px) y en **Ajustes** hay un botón **Optimizar imágenes** para procesar las existentes y actualizar sus referencias. El botón **Publicar** hace commit y push de los datos, `index.astro` e imágenes usando Git, y pushea un tag `deploy-*` que dispara el deploy (un push normal a `master` no despliega).
+5. **Hosting & Deployment:** [Vercel](https://vercel.com/) o [Cloudflare Pages](https://pages.cloudflare.com/) con **Root Directory = `web`**. Deploy manual desde la app: **Publicar** pushea un tag `deploy-*` que dispara GitHub Actions.
 
 ---
 
@@ -37,7 +37,7 @@ OndaBase/
 │   │   ├── data/
 │   │   │   ├── productos.json    # Fuente de verdad para los productos
 │   │   │   ├── drops.json        # Drops y productos destacados
-│   │   │   └── config.json       # Configuración (hero)
+│   │   │   └── config.json       # Configuración (hero y nosotros)
 │   │   ├── pages/
 │   │   │   └── index.astro       # Página principal
 │   │   └── styles/

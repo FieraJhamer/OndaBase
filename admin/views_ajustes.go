@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"path/filepath"
 
 	"github.com/lxn/walk"
@@ -71,7 +72,60 @@ func (a *App) renderAjustes(d *heroDraft) {
 	})
 	walk.NewHSpacer(btns)
 
+	a.fieldLabel(p, "Imágenes del sitio")
+	a.hint(p, "Redimensiona a un máximo de 1600 px y convierte a WebP (calidad 80). Las imágenes ya optimizadas no se recomprimen.", 36)
+	optBtns := a.composite(p)
+	hbox(p, optBtns, walk.Margins{}, 10)
+	optLabel := "Optimizar imágenes"
+	if a.optimizing {
+		optLabel = "Optimizando..."
+	}
+	optBtn := a.button(optBtns, optLabel, btnOutline, 0, 40, nil)
+	optBtn.onClick = func() { a.optimizeImages(d) }
+	if a.imagesStatus != "" {
+		col := colSuccess
+		if a.imagesErr {
+			col = colError
+		}
+		a.textBox(p, a.imagesStatus, a.th.smallBold, col, 40, walk.TextLeft|walk.TextTop|walk.TextWordbreak)
+	}
+
 	a.pageFooter(p)
+}
+
+func (a *App) optimizeImages(d *heroDraft) {
+	if a.optimizing {
+		return
+	}
+	a.optimizing = true
+	a.imagesStatus = "Optimizando imágenes..."
+	a.imagesErr = false
+	a.renderAjustes(d)
+	go func() {
+		res := optimizeUploads(a.root)
+		a.mw.Synchronize(func() {
+			a.optimizing = false
+			err := a.store.applyUploadRenames(res.Renames)
+			switch {
+			case err != nil:
+				a.imagesStatus = "No se pudieron actualizar los datos: " + err.Error()
+				a.imagesErr = true
+			case res.Optimized == 0 && len(res.Errors) == 0:
+				a.imagesStatus = "Las imágenes ya están optimizadas."
+				a.imagesErr = false
+			default:
+				a.imagesStatus = fmt.Sprintf("Imágenes optimizadas: %d. Ahorro: %s.", res.Optimized, formatBytes(res.Saved))
+				if len(res.Errors) > 0 {
+					a.imagesStatus += fmt.Sprintf(" %d con error (%s).", len(res.Errors), res.Errors[0])
+				}
+				a.imagesErr = len(res.Errors) > 0
+			}
+			if a.active == "ajustes" && a.page != nil {
+				d.Imagen = a.store.Config.Hero.Imagen
+				a.renderAjustes(d)
+			}
+		})
+	}()
 }
 
 func (a *App) saveAjustes(d *heroDraft) {
@@ -105,6 +159,6 @@ func (a *App) saveAjustes(d *heroDraft) {
 		a.renderAjustes(d)
 		return
 	}
-	a.setNotice("Hero guardado. Recordá hacer commit y push para publicarlo.", false)
+	a.setNotice("Hero guardado. Usá Publicar para subirlo al sitio.", false)
 	a.renderAjustes(d)
 }

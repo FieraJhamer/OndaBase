@@ -7,9 +7,9 @@ import (
 	"strings"
 	"unsafe"
 
+	vpxwebp "github.com/gen2brain/vpx/webp"
 	"github.com/lxn/walk"
 	"github.com/lxn/win"
-	"golang.org/x/image/webp"
 )
 
 // box is a custom-painted widget with optional click handling.
@@ -381,7 +381,7 @@ func loadWebPBitmap(path string) (*walk.Bitmap, error) {
 		return nil, err
 	}
 	defer f.Close()
-	img, err := webp.Decode(f)
+	img, err := vpxwebp.Decode(f)
 	if err != nil {
 		return nil, err
 	}
