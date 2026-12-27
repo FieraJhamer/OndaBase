@@ -196,5 +196,14 @@
     "talles": ["M", "L", "XL"],
     "imagen": "/uploads/buzo-dc-star-negro.webp",
     "descripcion": "Acolchado, disponible para entrega inmediata"
+  },
+  {
+    "id": "adidas-forum-low",
+    "nombre": "Adidas Forum Low",
+    "precio": 150000,
+    "categoria": "calzado",
+    "talles": ["40", "41", "42", "43"],
+    "imagen": "/uploads/adidas-forum-low.webp",
+    "descripcion": "Nuevas, caja en inglés"
   }
 ]

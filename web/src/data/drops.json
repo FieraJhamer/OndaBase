@@ -4,7 +4,7 @@
     "nombre": "Olas Negras",
     "tagline": "Primera entrega. Esenciales en negro y blanco para arrancar con todo.",
     "fecha": "2026-01-15",
-    "destacado": true,
+    "destacado": false,
     "portada": "/uploads/remera-negra.webp",
     "productos": ["dc-court-negras", "buzo-dc-star-negro", "remera-basica-negra", "cargo-negro", "buzo-canguro-negro", "campera-bomber-negra", "zapatillas-vans"]
   },
@@ -61,5 +61,14 @@
     "destacado": false,
     "portada": "/uploads/jean-holgado.jpg",
     "productos": ["jean-holgado"]
+  },
+  {
+    "id": "onda-base-x-kickbros",
+    "nombre": "Onda Base x Kickbros!",
+    "tagline": "Colaboración 100% londrina",
+    "fecha": "2026-12-27",
+    "destacado": true,
+    "portada": "",
+    "productos": ["zapatillas-vans", "adidas-bad-bunny", "dc-court-negras", "nike-airmax-plus-negras", "adidas-forum-low"]
   }
 ]
