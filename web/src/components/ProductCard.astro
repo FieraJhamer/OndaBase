@@ -26,6 +26,7 @@ const { id, nombre, precio, imagen, categoria } = Astro.props;
     background-color: var(--color-bg-alt);
     border: 1px solid var(--color-border);
     overflow: hidden;
+    cursor: pointer;
     transition: border-color var(--transition-base);
   }
 
@@ -38,7 +39,6 @@ const { id, nombre, precio, imagen, categoria } = Astro.props;
     aspect-ratio: 3 / 4;
     overflow: hidden;
     background-color: var(--color-border);
-    cursor: pointer;
   }
 
   .product-card__img {
@@ -71,10 +71,6 @@ const { id, nombre, precio, imagen, categoria } = Astro.props;
   .product-card__view:focus {
     opacity: 1;
     transform: translateY(0);
-  }
-
-  .product-card__name {
-    cursor: pointer;
   }
 
   .product-card__info {
