@@ -178,5 +178,14 @@
     "talles": ["42", "43"],
     "imagen": "/uploads/adidas-bad-bunny.webp",
     "descripcion": "Originales, con todas sus etiquetas en caja"
+  },
+  {
+    "id": "nike-airmax-plus-negras",
+    "nombre": "Nike Airmax Plus Negras",
+    "precio": 200000,
+    "categoria": "calzado",
+    "talles": ["39", "40", "41", "42"],
+    "imagen": "/uploads/nike-airmax-plus-negras.jpg",
+    "descripcion": "Importadas, caja en inglés"
   }
 ]
