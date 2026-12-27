@@ -95,7 +95,7 @@ const { drops } = Astro.props;
       modal?.querySelector('.drop-modal__dialog')?.scrollTo(0, 0);
     }
 
-    document.querySelectorAll('.drop-card__view').forEach(btn => {
+    document.querySelectorAll('[data-drop-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         abrirDrop(
           btn.dataset.dropId,

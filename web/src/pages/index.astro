@@ -71,7 +71,7 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
           <span class="drop-hero__fecha">{fechaDestacado}</span>
         </div>
         <div class="products-grid products-grid--destacado" id="destacado-grid">
-          {destacado.productos.map((producto) => (
+          {destacado.productos.slice(0, 4).map((producto) => (
             <ProductCard
               id={producto.id}
               nombre={producto.nombre}
@@ -83,7 +83,17 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
         </div>
         {destacado.productos.length > 4 && (
           <div class="show-more">
-            <button class="show-more__btn" id="destacado-mas-btn" type="button">Mostrar más</button>
+            <button
+              class="show-more__btn"
+              id="destacado-mas-btn"
+              type="button"
+              data-drop-id={destacado.id}
+              data-drop-nombre={destacado.nombre}
+              data-drop-tagline={destacado.tagline}
+              data-drop-fecha={destacado.fecha}
+            >
+              Mostrar más
+            </button>
           </div>
         )}
       </section>
@@ -149,33 +159,11 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 
     <Footer />
 
-    <DropModal drops={anteriores} />
+    <DropModal drops={[destacado, ...anteriores]} />
     <ProductModal productos={productos} />
 
     <script>
       document.addEventListener('DOMContentLoaded', () => {
-        const dropGrid = document.getElementById('destacado-grid');
-        const dropBtnMas = document.getElementById('destacado-mas-btn');
-        if (dropGrid && dropBtnMas) {
-          const dropCards = Array.from(dropGrid.querySelectorAll('.product-card'));
-          const DROP_LIMITE = 4;
-          let dropExpandido = false;
-
-          const aplicarDestacado = () => {
-            dropCards.forEach((card, i) => {
-              card.style.display = dropExpandido || i < DROP_LIMITE ? '' : 'none';
-            });
-            dropBtnMas.textContent = dropExpandido ? 'Mostrar menos' : 'Mostrar más';
-          };
-
-          dropBtnMas.addEventListener('click', () => {
-            dropExpandido = !dropExpandido;
-            aplicarDestacado();
-          });
-
-          aplicarDestacado();
-        }
-
         const filterBtns = document.querySelectorAll('.filter-btn');
         const grid = document.getElementById('productos-grid');
         const btnMas = document.getElementById('ver-mas-btn');
