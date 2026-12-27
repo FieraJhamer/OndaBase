@@ -260,9 +260,16 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
     padding: var(--space-3xl) 0;
   }
 
-  /* Igual que #coleccion, que tiene el kicker encima del h2. */
+  /* Deja el kicker de #coleccion debajo del header sticky. */
+  #coleccion,
   #todos {
-    scroll-margin-top: calc(var(--space-sm) + 1.2rem);
+    --scroll-offset: calc(var(--header-height-lg) - var(--space-3xl) + var(--space-sm));
+    scroll-margin-top: var(--scroll-offset);
+  }
+
+  /* Mismo nivel de h2 que #coleccion, sumando el kicker (0.75rem * 1.6) y su gap. */
+  #todos {
+    scroll-margin-top: calc(var(--scroll-offset) + var(--space-sm) + 1.2rem);
   }
 
   .section__title {
