@@ -76,10 +76,14 @@ ul, ol {
 
 button {
   font-family: inherit;
-  cursor: pointer;
   border: none;
   background: none;
   color: inherit;
+}
+
+:is(a, button, [role="button"], .product-card, .drop-card),
+:is(a, button, [role="button"], .product-card, .drop-card) * {
+  cursor: pointer;
 }
 
 /* Utilidades */
