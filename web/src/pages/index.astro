@@ -162,16 +162,16 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 
         function cancelarAnimacion(wrap) {
           if (!wrap || !wrap._animacion) return;
-          const animacion = wrap._animacion;
+          cancelAnimationFrame(wrap._animacion.raf);
           wrap._animacion = null;
+          wrap.style.height = '';
           wrap.style.overflow = '';
-          animacion.cancel();
         }
 
-        function animarAltura(wrap, cambio, alTerminar) {
-          if (!wrap || !wrap.animate || reducirMovimiento) {
+        function animarAltura(wrap, cambio, opciones = {}) {
+          if (!wrap) {
             cambio();
-            alTerminar?.();
+            opciones.alTerminar?.();
             return;
           }
 
@@ -179,28 +179,50 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
           cancelarAnimacion(wrap);
           cambio();
           const altoDespues = wrap.getBoundingClientRect().height;
-          if (Math.abs(altoAntes - altoDespues) < 1) {
-            alTerminar?.();
+
+          let destinoScroll = null;
+          const scrollAntes = window.scrollY;
+          if (opciones.scrollA) {
+            const rect = opciones.scrollA.getBoundingClientRect();
+            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            const centrado = rect.top + scrollAntes - (window.innerHeight - rect.height) / 2;
+            destinoScroll = Math.max(0, Math.min(centrado, maxScroll));
+          }
+
+          if (reducirMovimiento || Math.abs(altoAntes - altoDespues) < 1) {
+            if (destinoScroll !== null) window.scrollTo({ top: destinoScroll, behavior: 'instant' });
+            opciones.alTerminar?.();
             return;
           }
 
           wrap.style.overflow = 'hidden';
-          const animacion = wrap.animate(
-            [{ height: `${altoAntes}px` }, { height: `${altoDespues}px` }],
-            { duration: 350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-          );
+          wrap.style.height = `${altoAntes}px`;
+          const animacion = { raf: 0 };
+          const inicio = performance.now();
+          const duracion = 350;
           wrap._animacion = animacion;
 
-          const limpiar = () => {
+          const paso = (ahora) => {
             if (wrap._animacion !== animacion) return;
+            const t = Math.min((ahora - inicio) / duracion, 1);
+            const progreso = 1 - Math.pow(1 - t, 3);
+            wrap.style.height = `${altoAntes + (altoDespues - altoAntes) * progreso}px`;
+            if (destinoScroll !== null) {
+              window.scrollTo({
+                top: scrollAntes + (destinoScroll - scrollAntes) * progreso,
+                behavior: 'instant',
+              });
+            }
+            if (t < 1) {
+              animacion.raf = requestAnimationFrame(paso);
+              return;
+            }
             wrap._animacion = null;
+            wrap.style.height = '';
             wrap.style.overflow = '';
+            opciones.alTerminar?.();
           };
-          animacion.addEventListener('finish', () => {
-            limpiar();
-            alTerminar?.();
-          });
-          animacion.addEventListener('cancel', limpiar);
+          animacion.raf = requestAnimationFrame(paso);
         }
 
         const dropGrid = document.getElementById('destacado-grid');
@@ -289,10 +311,8 @@ const fechaDestacado = new Date(destacado.fecha + 'T00:00:00').toLocaleDateStrin
 
         btnMas?.addEventListener('click', () => {
           mostrarTodo = !mostrarTodo;
-          animarAltura(gridWrap, aplicar, () => {
-            if (!mostrarTodo) {
-              btnMas.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+          animarAltura(gridWrap, aplicar, {
+            scrollA: mostrarTodo ? null : btnMas,
           });
         });
 
