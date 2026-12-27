@@ -17,7 +17,13 @@ const fechaFormateada = new Date(fecha + 'T00:00:00').toLocaleDateString('es-AR'
 });
 ---
 
-<article class="drop-card">
+<article
+  class="drop-card"
+  data-drop-id={id}
+  data-drop-nombre={nombre}
+  data-drop-tagline={tagline}
+  data-drop-fecha={fecha}
+>
   <div class="drop-card__img-wrap">
     {imagenes.length === 1 ? (
       <img src={imagenes[0]} alt={nombre} class="drop-card__img" loading="lazy" />
@@ -49,15 +55,7 @@ const fechaFormateada = new Date(fecha + 'T00:00:00').toLocaleDateString('es-AR'
   <div class="drop-card__body">
     <span class="drop-card__fecha">{fechaFormateada}</span>
     <h3 class="drop-card__nombre">{nombre}</h3>
-    <button
-      class="drop-card__view"
-      data-drop-id={id}
-      data-drop-nombre={nombre}
-      data-drop-tagline={tagline}
-      data-drop-fecha={fecha}
-    >
-      Ver productos
-    </button>
+    <button class="drop-card__view" type="button">Ver productos</button>
   </div>
 </article>
 
@@ -68,6 +66,7 @@ const fechaFormateada = new Date(fecha + 'T00:00:00').toLocaleDateString('es-AR'
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    cursor: pointer;
     transition: border-color var(--transition-base), transform var(--transition-base);
   }
 
